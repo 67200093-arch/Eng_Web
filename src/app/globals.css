@@ -510,13 +510,18 @@ body {
   filter: drop-shadow(0 calc(3 * var(--u)) calc(5 * var(--u)) #0006);
   color: #0b0b0b;
 }
-.note h1 {
+.note :is(h1, h2) {
   position: absolute;
   top: calc(157 * var(--u));
   left: calc(61 * var(--u));
   font-size: calc(45 * var(--u));
   line-height: calc(63 * var(--u));
   white-space: nowrap;
+}
+.note small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: calc(26 * var(--u));
 }
 .note__codename {
   position: absolute;
@@ -562,17 +567,6 @@ body {
   left: calc(250 * var(--u));
   width: calc(220 * var(--u));
   height: calc(68 * var(--u));
-}
-
-.note__back {
-  position: absolute;
-  top: calc(520 * var(--u));
-  left: 50%;
-  translate: -50%;
-  font-size: max(calc(20 * var(--u)), 13px);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  white-space: nowrap;
 }
 
 /* ---------------------------------------------------------------------------
@@ -704,6 +698,96 @@ body {
 }
 .profile-note:hover {
   rotate: -3deg;
+}
+
+/* ---------------------------------------------------------------------------
+   Inside a stage: three tests on the board. Placed in the pixels of the
+   1512 x 856 design, measured from (173, 155).
+--------------------------------------------------------------------------- */
+.board-notes {
+  --size: clamp(56px, 10.8svh, 116px);
+  position: absolute;
+  z-index: 1;
+  top: min(3svh, 26px);
+  left: 3.3vw;
+  display: flex;
+  gap: calc(0.12 * var(--size));
+  animation: ink-in 0.4s ease-out;
+}
+.board-notes > * {
+  width: var(--size);
+  aspect-ratio: 189 / 177;
+  padding-top: calc(0.15 * var(--size));
+  background: url("/desk/note-blank.webp") center / 100% 100%;
+  color: #33322a;
+  font-size: calc(0.64 * var(--size));
+  line-height: 1;
+  text-align: center;
+  filter: drop-shadow(0 2px 3px #0006);
+  transform-origin: top;
+  transition: rotate 0.15s;
+}
+.board-notes a {
+  padding-top: calc(0.05 * var(--size));
+  color: #1f1f1b;
+  font-size: calc(0.92 * var(--size));
+  -webkit-text-stroke: calc(0.025 * var(--size));
+}
+.board-notes a:hover {
+  rotate: -3deg;
+}
+.test-map {
+  position: absolute;
+  top: 50.2%;
+  left: 47.6%;
+  width: min(127.7svh, 90vw);
+  aspect-ratio: 1093 / 550;
+  translate: -50% -50%;
+  container-type: size;
+  animation: ink-in 0.4s ease-out;
+}
+.test-map > * {
+  --u: calc(100cqw / 1093);
+  position: absolute;
+}
+.test-map a {
+  background: center / 100% 100%;
+  filter: drop-shadow(0 calc(2 * var(--u)) calc(3 * var(--u)) #0006);
+  transition: scale 0.15s;
+}
+.test-map a:is(:hover, :focus-visible) {
+  scale: 1.05;
+}
+.test-map [data-skill="reading"] {
+  top: 0;
+  left: 0;
+  width: calc(252.5 * var(--u));
+  height: calc(322 * var(--u));
+  background-image: url("/desk/test-reading.webp");
+}
+.test-map [data-skill="listening"] {
+  top: calc(346 * var(--u));
+  left: calc(450.5 * var(--u));
+  width: calc(242.5 * var(--u));
+  height: calc(204.5 * var(--u));
+  background-image: url("/desk/test-listening.webp");
+}
+.test-map [data-skill="writing"] {
+  top: calc(46 * var(--u));
+  left: calc(875 * var(--u));
+  width: calc(219 * var(--u));
+  height: calc(269 * var(--u));
+  background-image: url("/desk/test-writing.webp");
+}
+.test-map__string {
+  inset: 0;
+  overflow: visible;
+  filter: drop-shadow(0 calc(2 * var(--u)) calc(2 * var(--u)) #0005);
+  pointer-events: none;
+}
+.test-map__string path {
+  stroke: #ea3336;
+  stroke-width: 9;
 }
 
 /* ---------------------------------------------------------------------------
@@ -846,6 +930,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .auth-form,
   .case-map,
+  .test-map,
+  .board-notes,
   .profile-note,
   .signature:disabled {
     animation: none;

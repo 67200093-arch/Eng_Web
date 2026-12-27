@@ -20,8 +20,10 @@ You need Node 20.9 or later.
 | `src/app/(auth)/` | `/` (login) and `/signup` |
 | `src/app/contents/` | The case board: first page after login, with the stages |
 | `src/app/codename/` | Where a new user picks a name |
-| `src/app/profile/`, `src/app/stage/[id]/` | Placeholders until their designs are ready |
-| `src/content/stages.ts` | The stages and the score needed to pass |
+| `src/app/profile/` | Change the codename, Gmail and password; time spent on the site |
+| `src/app/stage/[id]/` | Inside a stage: pick a test |
+| `src/app/stage/[id]/[skill]/` | A test. Placeholder until the questions are ready |
+| `src/content/stages.ts` | The stages, their tests and the score needed to pass |
 | `src/lib/stages.ts` | Which stages a user has unlocked |
 | `src/components/animations/DeskScene.tsx` | The desk, and the page turn after login |
 | `src/components/auth/` | The two forms and their error messages |
@@ -30,6 +32,7 @@ You need Node 20.9 or later.
 
 ## Working together
 
-1. `git switch main && git pull`
-2. `git switch -c feature/short-name`
-3. Commit, push, open a pull request, and let the other person review it before merging.
+`main` is the live site. Work on `dev`; Vercel gives it a preview link.
+
+1. Commit and push to `dev`. When you both work at once, branch off it: `feature/short-name`.
+2. When the preview works, open a pull request from `dev` to `main` and merge it.

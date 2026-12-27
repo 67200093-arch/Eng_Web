@@ -1,0 +1,382 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #dcdbdd;
+  --ink: #2b2b2b;
+  --ink-soft: #5c5c5c;
+  --stamp-red: #8f1d14;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-stamp-red: var(--stamp-red);
+  --font-type: var(--font-special-elite), "Courier New", monospace;
+  --font-signature: var(--font-pinyon), cursive;
+}
+
+body {
+  background: #3a2219;
+  color: var(--ink);
+  font-family: var(--font-type);
+}
+
+/* ---------------------------------------------------------------------------
+   The desk. desk.webp is 1520 x 852 and everything on it is placed in those
+   pixels: calc(N * var(--u)) is N pixels of the original design.
+--------------------------------------------------------------------------- */
+.desk-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #3a2219;
+}
+.desk-root__backdrop {
+  position: absolute;
+  inset: -40px;
+  background: url("/desk/desk.webp") center / cover;
+  filter: blur(18px) brightness(0.7);
+}
+.desk-stage {
+  --w: min(max(100vw, 100svh * 1520 / 852), 100svh * 2.4);
+  position: absolute;
+  left: calc(50vw - var(--w) / 2);
+  /* Crop more from the top than the bottom, where the form is. */
+  top: calc((100svh - var(--w) * 852 / 1520) * 0.6);
+  width: var(--w);
+  aspect-ratio: 1520 / 852;
+  container-type: size;
+}
+/* Phones and upright tablets: move in on the sheet of paper. */
+@media (max-aspect-ratio: 6/5) {
+  .desk-stage {
+    --w: min(100svh * 1520 / 852, 100vw * 1520 / 385);
+    left: calc(50vw - var(--w) * 925 / 1520);
+    top: calc((100svh - var(--w) * 852 / 1520) / 2);
+  }
+}
+
+.desk {
+  --u: calc(100cqw / 1520);
+  position: absolute;
+  inset: 0;
+  background: url("/desk/desk.webp") center / 100% 100%;
+  perspective: calc(2400 * var(--u));
+  perspective-origin: 60% 50%;
+  transform-origin: calc(913 * var(--u)) calc(495 * var(--u));
+}
+.desk__clip {
+  position: absolute;
+  left: calc(992 * var(--u));
+  top: calc(178 * var(--u));
+  width: calc(76 * var(--u));
+  height: calc(72 * var(--u));
+  background: url("/desk/clip.webp") center / 100% 100%;
+  pointer-events: none;
+}
+.desk__fade {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  opacity: 0;
+  visibility: hidden;
+}
+[data-opening] .desk {
+  pointer-events: none;
+}
+
+/* The tan half of the folder, with the agent on it, is one big link. */
+.folder-link {
+  position: absolute;
+  left: calc(414 * var(--u));
+  top: calc(240 * var(--u));
+  width: calc(224 * var(--u));
+  height: calc(390 * var(--u));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: calc(46 * var(--u));
+  line-height: 1;
+}
+.folder-link span {
+  padding-bottom: calc(24 * var(--u));
+  text-decoration: underline transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.15s;
+}
+.folder-link:hover span {
+  text-decoration-color: currentColor;
+}
+
+/* ---------------------------------------------------------------------------
+   The loose sheet that turns, and the page under it
+--------------------------------------------------------------------------- */
+.sheet,
+.next-page {
+  position: absolute;
+  left: calc(700 * var(--u));
+  top: calc(204 * var(--u));
+  width: calc(426 * var(--u));
+  height: calc(584 * var(--u));
+}
+.sheet {
+  --turn: 0deg;
+  transform-style: preserve-3d;
+  transform-origin: calc(13 * var(--u)) 50%;
+  /* The axis leans with the sheet's left edge. */
+  transform: rotate3d(-0.0356, 1, 0, var(--turn));
+}
+.sheet__front,
+.sheet__back {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(5.4% 0.3%, 99.3% 2.2%, 96.9% 99.3%, 0.7% 96.4%);
+  backface-visibility: hidden;
+}
+.sheet__front {
+  background: url("/desk/sheet.webp") center / 100% 100%;
+}
+.sheet__back {
+  background: linear-gradient(to right, #b9b8ba, #d3d2d4 30%);
+  transform: rotateY(180deg);
+  /* Mirrored, because this side faces away. */
+  clip-path: polygon(94.6% 0.3%, 0.7% 2.2%, 3.1% 99.3%, 99.3% 96.4%);
+}
+.next-page {
+  visibility: hidden;
+  padding: calc(70 * var(--u)) calc(60 * var(--u));
+  font-size: calc(32 * var(--u));
+}
+[data-opening] .next-page {
+  visibility: visible;
+}
+.next-page p {
+  margin-bottom: calc(40 * var(--u));
+  font-size: calc(50 * var(--u));
+  text-align: center;
+}
+.next-page__shade {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(5.4% 0.3%, 99.3% 2.2%, 96.9% 99.3%, 0.7% 96.4%);
+  background: linear-gradient(to right, #000, transparent);
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Login and sign up
+--------------------------------------------------------------------------- */
+.auth-form {
+  position: absolute;
+  inset: 0;
+  animation: ink-in 0.35s ease-out;
+}
+@keyframes ink-in {
+  from {
+    opacity: 0;
+  }
+}
+.auth-form h1 {
+  position: absolute;
+  top: calc(38 * var(--u));
+  left: 0;
+  width: calc(440 * var(--u));
+  font-size: calc(58 * var(--u));
+  line-height: 1;
+  text-align: center;
+}
+.field {
+  position: absolute;
+  left: calc(60 * var(--u));
+  width: calc(272 * var(--u));
+  height: calc(var(--size) * 1.36);
+  --size: calc(44 * var(--u));
+}
+.field input {
+  width: 100%;
+  height: 100%;
+  padding-top: calc(4 * var(--u));
+  background: repeating-linear-gradient(
+      to right,
+      #111 0 calc(5.6 * var(--u)),
+      transparent 0 calc(7.4 * var(--u))
+    )
+    bottom / 100% calc(5 * var(--u)) no-repeat;
+  color: var(--ink);
+  font-size: var(--size);
+  line-height: 1;
+  outline: none;
+}
+.field input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+.field input:not(:placeholder-shown) {
+  font-size: calc(26 * var(--u));
+}
+.field input:focus-visible {
+  background-size: 100% calc(8 * var(--u));
+}
+.field input:autofill {
+  -webkit-text-fill-color: var(--ink);
+  transition: background-color 99999s;
+}
+.field__eye {
+  position: absolute;
+  left: calc(284 * var(--u));
+  bottom: calc(-6 * var(--u));
+  padding: calc(6 * var(--u));
+  color: #0b0b0b;
+  cursor: pointer;
+}
+.field__eye svg {
+  width: calc(61 * var(--u));
+  fill: currentColor;
+}
+
+.auth-form--login .field:nth-of-type(1) {
+  top: calc(132 * var(--u));
+}
+.auth-form--login .field:nth-of-type(2) {
+  top: calc(276 * var(--u));
+}
+.auth-form--signup h1 {
+  width: calc(400 * var(--u));
+  font-size: calc(52 * var(--u));
+}
+.auth-form--signup .field {
+  --size: calc(30 * var(--u));
+}
+.auth-form--signup .field:nth-of-type(1) {
+  top: calc(114 * var(--u));
+}
+.auth-form--signup .field:nth-of-type(2) {
+  top: calc(188 * var(--u));
+}
+.auth-form--signup .field:nth-of-type(3) {
+  top: calc(262 * var(--u));
+}
+.auth-form--signup .field:nth-of-type(4) {
+  top: calc(336 * var(--u));
+}
+.auth-form--signup .field__eye svg {
+  width: calc(48 * var(--u));
+}
+
+.form-message {
+  position: absolute;
+  top: calc(350 * var(--u));
+  left: calc(50 * var(--u));
+  width: calc(320 * var(--u));
+  font-size: max(calc(20 * var(--u)), 13px);
+  line-height: 1.25;
+  text-align: center;
+}
+.form-message [data-kind="error"] {
+  color: var(--stamp-red);
+}
+.auth-form--signup .form-message {
+  top: calc(392 * var(--u));
+}
+
+.signature {
+  position: absolute;
+  top: calc(424 * var(--u));
+  left: calc(93 * var(--u));
+  width: calc(200 * var(--u));
+  height: calc(72 * var(--u));
+  font-family: var(--font-signature);
+  font-size: calc(54 * var(--u));
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.auth-form--signup .signature {
+  top: calc(440 * var(--u));
+}
+.signature:hover:enabled {
+  transform: scale(1.06);
+}
+.signature:disabled {
+  cursor: progress;
+  animation: writing 0.9s ease-in-out infinite alternate;
+}
+@keyframes writing {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* The folder's own link is off screen on phones, so the sheet carries one. */
+.auth-form__switch {
+  display: none;
+  position: absolute;
+  top: calc(512 * var(--u));
+  left: 0;
+  width: calc(400 * var(--u));
+  font-size: max(calc(22 * var(--u)), 13px);
+  text-align: center;
+}
+.auth-form__switch a {
+  display: inline-block;
+  padding: 0.4em 0.2em;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (max-aspect-ratio: 6/5) {
+  .auth-form__switch {
+    display: block;
+  }
+  .folder-link {
+    display: none;
+  }
+}
+
+:where(a, button):focus-visible {
+  outline: 2px dashed currentColor;
+  outline-offset: 4px;
+}
+
+/* ---------------------------------------------------------------------------
+   Contents (placeholder)
+--------------------------------------------------------------------------- */
+.contents-page {
+  min-height: 100svh;
+  padding: 12svh 24px 48px;
+  background: var(--paper);
+  text-align: center;
+  font-size: 1.75rem;
+}
+.contents-page h1 {
+  font-size: clamp(2.5rem, 7vw, 4rem);
+}
+.contents-page__name {
+  margin-bottom: 2.5rem;
+  color: var(--ink-soft);
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.contents-page .contents-list {
+  max-width: 22rem;
+  margin-inline: auto;
+}
+.contents-page__logout {
+  margin-top: 2.5rem;
+  font-family: var(--font-signature);
+  font-size: 2.25rem;
+  cursor: pointer;
+}
+.contents-list li {
+  padding: 0.55em 0 0.35em;
+  border-bottom: 3px dotted currentColor;
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-form,
+  .signature:disabled {
+    animation: none;
+  }
+}

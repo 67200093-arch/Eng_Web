@@ -6,7 +6,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { preload } from "react-dom";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { ContentsList } from "@/components/ContentsList";
 
 gsap.registerPlugin(useGSAP);
 
@@ -92,8 +91,7 @@ export function DeskScene({ children }: { children: React.ReactNode }) {
             )}
 
             <div className="next-page" aria-hidden>
-              <p>Contents</p>
-              <ContentsList />
+              <p>Welcome back, detective.</p>
               <div className="next-page__shade" />
             </div>
 

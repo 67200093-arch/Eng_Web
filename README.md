@@ -18,7 +18,11 @@ You need Node 20.9 or later.
 | Path | What it does |
 | --- | --- |
 | `src/app/(auth)/` | `/` (login) and `/signup` |
-| `src/app/contents/` | Page after login (placeholder until its design is ready) |
+| `src/app/contents/` | The case board: first page after login, with the stages |
+| `src/app/codename/` | Where a new user picks a name |
+| `src/app/profile/`, `src/app/stage/[id]/` | Placeholders until their designs are ready |
+| `src/content/stages.ts` | The stages and the score needed to pass |
+| `src/lib/stages.ts` | Which stages a user has unlocked |
 | `src/components/animations/DeskScene.tsx` | The desk, and the page turn after login |
 | `src/components/auth/` | The two forms and their error messages |
 | `src/proxy.ts` | Refreshes the session and guards pages |

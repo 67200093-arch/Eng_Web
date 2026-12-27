@@ -133,12 +133,9 @@ body {
 .desk__fade {
   position: absolute;
   inset: 0;
-  background: var(--paper);
+  background: var(--cork);
   opacity: 0;
   visibility: hidden;
-}
-[data-opening="/codename"] .desk__fade {
-  background: var(--cork);
 }
 [data-opening] .desk {
   pointer-events: none;
@@ -224,8 +221,9 @@ body {
   color: inherit;
 }
 .next-page p {
-  margin-bottom: calc(40 * var(--u));
-  font-size: calc(50 * var(--u));
+  margin-top: calc(120 * var(--u));
+  font-size: calc(46 * var(--u));
+  line-height: 1.3;
   text-align: center;
 }
 .next-page__shade {
@@ -565,43 +563,157 @@ body {
   height: calc(68 * var(--u));
 }
 
-/* ---------------------------------------------------------------------------
-   Contents (placeholder)
---------------------------------------------------------------------------- */
-.contents-page {
-  min-height: 100svh;
-  padding: 12svh 24px 48px;
-  background: var(--paper);
-  text-align: center;
-  font-size: 1.75rem;
-}
-.contents-page h1 {
-  font-size: clamp(2.5rem, 7vw, 4rem);
-}
-.contents-page__name {
-  margin-bottom: 2.5rem;
+.note h1 small {
+  display: block;
   color: var(--ink-soft);
-  font-size: 1.25rem;
-  overflow-wrap: anywhere;
+  font-size: calc(26 * var(--u));
 }
-.contents-page .contents-list {
-  max-width: 22rem;
-  margin-inline: auto;
+.note__back {
+  position: absolute;
+  top: calc(520 * var(--u));
+  left: 50%;
+  translate: -50%;
+  font-size: max(calc(20 * var(--u)), 13px);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
 }
-.contents-page__logout {
-  margin-top: 2.5rem;
-  font-family: var(--font-signature);
-  font-size: 2.25rem;
-  cursor: pointer;
+
+/* ---------------------------------------------------------------------------
+   The case board: stages joined with string. Placed in the pixels of the
+   1515 x 852 design, measured from (346, 205).
+--------------------------------------------------------------------------- */
+.case-map {
+  position: absolute;
+  top: 50.2%;
+  left: 49.9%;
+  width: min(max(54.1vw, 96.2svh), 96vw);
+  aspect-ratio: 820 / 445;
+  translate: -50% -50%;
+  container-type: size;
+  animation: ink-in 0.4s ease-out;
 }
-.contents-list li {
-  padding: 0.55em 0 0.35em;
-  border-bottom: 3px dotted currentColor;
-  text-align: left;
+.case-map > * {
+  --u: calc(100cqw / 820);
+}
+.case {
+  position: absolute;
+}
+.case[data-stage="1"] {
+  top: calc(21 * var(--u));
+  left: calc(10 * var(--u));
+  width: calc(192 * var(--u));
+  height: calc(141 * var(--u));
+  background: url("/desk/case-new.webp") center / 100% 100%;
+}
+.case[data-stage="2"],
+.case[data-stage="3"] {
+  width: calc(181 * var(--u));
+  height: calc(127 * var(--u));
+  background: url("/desk/case-old.webp") center / 100% 100%;
+}
+.case[data-stage="2"] {
+  top: calc(308 * var(--u));
+  left: calc(321 * var(--u));
+}
+.case[data-stage="3"] {
+  top: calc(34 * var(--u));
+  left: calc(629 * var(--u));
+}
+.case {
+  filter: drop-shadow(0 calc(2 * var(--u)) calc(3 * var(--u)) #0006);
+  transition: scale 0.15s;
+}
+.case:has(a:hover, a:focus-visible) {
+  scale: 1.05;
+}
+.case[data-stage]:has(.padlock) {
+  /* The lock takes the place of the paper, in front of the string and pin. */
+  z-index: 1;
+  background: none;
+}
+.case a,
+.padlock {
+  position: absolute;
+  inset: 0;
+}
+.case a {
+  padding-top: calc(53 * var(--u));
+  color: var(--ink);
+  font-size: calc(54 * var(--u));
+  line-height: 1;
+  text-align: center;
+}
+.case[data-stage="2"] a,
+.case[data-stage="3"] a {
+  padding-top: calc(36 * var(--u));
+}
+.padlock {
+  inset: calc(-19 * var(--u)) calc(-24 * var(--u)) calc(-9 * var(--u));
+  background: url("/desk/lock.webp") center / contain no-repeat;
+  cursor: not-allowed;
+}
+.case-map__string {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  filter: drop-shadow(0 calc(3 * var(--u)) calc(2 * var(--u)) #0005);
+  pointer-events: none;
+}
+.case-map__string path {
+  fill: none;
+  stroke: #ea3336;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.case-map__pin {
+  position: absolute;
+  width: calc(21 * var(--u));
+  aspect-ratio: 68 / 84;
+  background: url("/desk/pin.webp") center / 100% 100%;
+  pointer-events: none;
+}
+.case-map__pin[data-stage="1"] {
+  top: calc(7 * var(--u));
+  left: calc(96 * var(--u));
+}
+.case-map__pin[data-stage="2"] {
+  top: calc(294 * var(--u));
+  left: calc(401 * var(--u));
+}
+.case-map__pin[data-stage="3"] {
+  top: calc(19 * var(--u));
+  left: calc(709 * var(--u));
+}
+.case-map .form-message {
+  top: calc(462 * var(--u));
+  left: 0;
+  width: 100%;
+  color: #1c120e;
+  font-size: max(calc(24 * var(--u)), 14px);
+}
+
+/* The sticky note in the corner of the screen. */
+.profile-note {
+  position: absolute;
+  top: min(3svh, 26px);
+  left: 3.4vw;
+  width: clamp(64px, 11.3svh, 120px);
+  aspect-ratio: 196 / 184;
+  background: url("/desk/profile.webp") center / 100% 100%;
+  filter: drop-shadow(0 2px 3px #0006);
+  transform-origin: top;
+  animation: ink-in 0.4s ease-out;
+  transition: rotate 0.15s;
+}
+.profile-note:hover {
+  rotate: -3deg;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .auth-form,
+  .case-map,
+  .profile-note,
   .signature:disabled {
     animation: none;
   }

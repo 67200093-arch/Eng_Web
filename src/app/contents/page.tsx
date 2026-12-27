@@ -1,42 +1,31 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { connection } from "next/server";
+import Link from "next/link";
 import { Suspense } from "react";
 import { ContentsList } from "@/components/ContentsList";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { getCodename } from "@/lib/supabase/profile";
-import { createClient } from "@/lib/supabase/server";
-import { logOut } from "./actions";
+import { requireAgent } from "@/lib/agent";
+import { getUnlockedStage } from "@/lib/stages";
 
-export const metadata: Metadata = { title: "Contents | English Book" };
+export const metadata: Metadata = { title: "Case board | English Book" };
 
-async function Contents() {
-  await connection(); // the session check needs a real request, not a prefetch
-  if (!isSupabaseConfigured) redirect("/");
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  if (!data?.claims) redirect("/");
-  const codename = await getCodename(supabase);
-  if (!codename) redirect("/codename");
+async function CaseBoard() {
+  const { supabase, codename } = await requireAgent();
+  const unlocked = await getUnlockedStage(supabase);
 
   return (
     <>
-      <h1>Contents</h1>
-      <p className="contents-page__name">{codename}</p>
-      <ContentsList />
-      <form action={logOut}>
-        <button className="contents-page__logout">Log out</button>
-      </form>
+      <Link className="profile-note" href="/profile" aria-label={`Profile of ${codename}`} />
+      <ContentsList unlocked={unlocked} />
     </>
   );
 }
 
-/** Placeholder until the design for the learning pages is ready. */
+/** The first page after login. */
 export default function ContentsPage() {
   return (
-    <main className="contents-page">
+    <main className="board">
+      <h1 className="sr-only">Case board</h1>
       <Suspense>
-        <Contents />
+        <CaseBoard />
       </Suspense>
     </main>
   );

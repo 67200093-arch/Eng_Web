@@ -521,7 +521,7 @@ body {
 }
 .note__codename {
   position: absolute;
-  top: calc(414 * var(--u));
+  top: calc(333 * var(--u));
   left: 0;
   display: flex;
   justify-content: center;
@@ -554,12 +554,12 @@ body {
   opacity: 0.55;
 }
 .note .form-message {
-  top: calc(376 * var(--u));
+  top: calc(514 * var(--u));
   left: 0;
   width: 100%;
 }
 .note .signature {
-  top: calc(484 * var(--u));
+  top: calc(439 * var(--u));
   left: calc(250 * var(--u));
   width: calc(220 * var(--u));
   height: calc(68 * var(--u));

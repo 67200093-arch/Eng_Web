@@ -361,7 +361,8 @@ body {
   font-size: max(calc(22 * var(--u)), 13px);
   text-align: center;
 }
-.auth-form__switch a {
+.auth-form__switch :is(a, button) {
+  cursor: pointer;
   display: inline-block;
   padding: 0.4em 0.2em;
   text-decoration: underline;
@@ -563,11 +564,6 @@ body {
   height: calc(68 * var(--u));
 }
 
-.note h1 small {
-  display: block;
-  color: var(--ink-soft);
-  font-size: calc(26 * var(--u));
-}
 .note__back {
   position: absolute;
   top: calc(520 * var(--u));
@@ -708,6 +704,143 @@ body {
 }
 .profile-note:hover {
   rotate: -3deg;
+}
+
+/* ---------------------------------------------------------------------------
+   The profile: the login desk again, with the agent's file on it
+--------------------------------------------------------------------------- */
+.desk-stage[data-scene="profile"] {
+  --focus-x: 736;
+  --focus-w: 930;
+}
+.agent-name {
+  position: absolute;
+  top: calc(574 * var(--u));
+  left: calc(523 * var(--u));
+  display: grid;
+  place-content: center;
+  width: max-content;
+  min-width: calc(220 * var(--u));
+  max-width: calc(340 * var(--u));
+  min-height: calc(65 * var(--u));
+  padding: calc(8 * var(--u)) calc(13 * var(--u)) 0;
+  translate: -50%;
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: calc(41 * var(--u));
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.agent-name[data-long] {
+  font-size: calc(30 * var(--u));
+}
+.profile-sheet {
+  position: absolute;
+  inset: 0;
+  color: #666;
+  font-size: calc(41 * var(--u));
+  line-height: 1;
+  animation: ink-in 0.35s ease-out;
+}
+.profile-sheet > * {
+  position: absolute;
+  white-space: nowrap;
+}
+.profile-sheet h1 {
+  top: calc(38 * var(--u));
+  left: 0;
+  width: calc(440 * var(--u));
+  color: var(--ink);
+  font-size: calc(54 * var(--u));
+  text-align: center;
+}
+.profile-sheet button {
+  left: calc(51 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(17 * var(--u));
+  height: calc(70 * var(--u));
+  cursor: pointer;
+}
+.profile-sheet button:nth-of-type(1) {
+  top: calc(114 * var(--u));
+}
+.profile-sheet button:nth-of-type(2) {
+  gap: calc(27 * var(--u));
+  top: calc(192 * var(--u));
+}
+.profile-sheet button:nth-of-type(3) {
+  top: calc(270 * var(--u));
+}
+.profile-sheet svg {
+  width: calc(42 * var(--u));
+  fill: #0b0b0b;
+  transform-origin: bottom left;
+  transition: rotate 0.15s;
+}
+.profile-sheet button:hover svg {
+  rotate: -8deg;
+}
+.profile-sheet h2 {
+  top: calc(376 * var(--u));
+  left: calc(31 * var(--u));
+}
+.profile-sheet time {
+  top: calc(468 * var(--u));
+  left: calc(20 * var(--u));
+  width: calc(400 * var(--u));
+  font-size: calc(43 * var(--u));
+  text-align: center;
+}
+.profile-sheet .form-message {
+  top: calc(522 * var(--u));
+  left: calc(20 * var(--u));
+  width: calc(380 * var(--u));
+}
+.auth-form--edit .field:first-of-type:has(+ .form-message) {
+  top: calc(204 * var(--u));
+}
+.auth-form--edit .field input {
+  /* Below 16px, iPhones zoom the page when a field is tapped. */
+  font-size: max(calc(26 * var(--u)), 16px);
+}
+.auth-form--edit .field input:placeholder-shown {
+  font-size: max(calc(32 * var(--u)), 16px);
+}
+.auth-form--edit .auth-form__switch {
+  display: block;
+}
+.profile-links {
+  --u: calc(100cqw / 1520);
+  position: absolute;
+  top: calc(668 * var(--u));
+  left: calc(523 * var(--u));
+  display: grid;
+  justify-items: center;
+  translate: -50%;
+  font-size: max(calc(24 * var(--u)), 13px);
+  line-height: 1.6;
+  white-space: nowrap;
+  animation: ink-in 0.35s ease-out;
+}
+.profile-links :is(a, button) {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (max-aspect-ratio: 6/5) {
+  .desk-stage[data-scene="profile"] .desk {
+    mask: linear-gradient(transparent, #000 12% 88%, transparent);
+  }
+  /* On a phone the folder is too small for them, so they go under it. */
+  .profile-links {
+    top: 102%;
+    left: calc(736 * var(--u));
+    gap: 0.6em;
+    color: var(--paper);
+    font-size: 18px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

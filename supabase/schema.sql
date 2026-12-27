@@ -57,6 +57,11 @@ create table if not exists public.practice_attempts (
     on delete set null (session_id)
 );
 
+-- Time spent on the site. Only add_usage() (section 6) can change it.
+alter table public.profiles
+  add column if not exists usage_seconds integer not null default 0,
+  add column if not exists usage_saved_at timestamptz;
+
 -- -----------------------------------------------------------------------------
 -- 2. Indexes
 -- -----------------------------------------------------------------------------
@@ -297,6 +302,27 @@ revoke execute on function public.get_study_summary() from public, anon;
 revoke execute on function public.get_daily_study_minutes(text, integer) from public, anon;
 grant execute on function public.get_study_summary() to authenticated;
 grant execute on function public.get_daily_study_minutes(text, integer) to authenticated;
+
+-- Adds to the caller's time on the site and returns the new total. It never adds
+-- more than the real time since the last save, so two windows don't count twice.
+create or replace function public.add_usage(p_seconds integer)
+returns integer
+language sql
+security definer
+set search_path = ''
+as $$
+  update public.profiles
+  set usage_seconds = usage_seconds + greatest(0, least(
+        p_seconds,
+        ceil(extract(epoch from now() - coalesce(usage_saved_at, created_at)))::integer
+      )),
+      usage_saved_at = now()
+  where id = (select auth.uid())
+  returning usage_seconds;
+$$;
+
+revoke execute on function public.add_usage(integer) from public, anon;
+grant execute on function public.add_usage(integer) to authenticated;
 
 -- -----------------------------------------------------------------------------
 -- 7. Storage: public bucket for listening MP3s

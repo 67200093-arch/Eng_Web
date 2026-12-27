@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import { useOpenBook } from "@/components/animations/DeskScene";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -21,6 +21,10 @@ export function SignupForm() {
   const openBook = useOpenBook();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
+
+  // Next.js can keep this page hidden instead of unmounting it, so make the
+  // button work again for the next visit.
+  useEffect(() => () => setPending(false), []);
 
   async function signUp(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

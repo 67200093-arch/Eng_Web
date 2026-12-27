@@ -1,39 +1,47 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { logOut } from "@/app/contents/actions";
+import { LogOutButton } from "@/components/LogOutButton";
+import { ProfileSheet } from "@/components/ProfileSheet";
 import { requireAgent } from "@/lib/agent";
+import { getUsageSeconds } from "@/lib/supabase/profile";
 
 export const metadata: Metadata = { title: "Profile | English Book" };
 
 async function Profile() {
-  const { codename, email } = await requireAgent();
+  const { supabase, codename, email } = await requireAgent();
+  const usageSeconds = await getUsageSeconds(supabase);
 
   return (
-    <div className="note">
-      <div className="note__paper">
-        <h1>
-          {codename}
-          <small>{email}</small>
-        </h1>
-        <form action={logOut}>
-          <button className="signature">Log out</button>
-        </form>
-        <Link className="note__back" href="/contents">
-          Back to the board
-        </Link>
+    <>
+      <p className="agent-name" data-long={codename.length > 12 || undefined}>
+        {codename}
+      </p>
+      <div className="sheet">
+        <div className="sheet__front">
+          <ProfileSheet codename={codename} email={email} usageSeconds={usageSeconds} />
+        </div>
       </div>
-    </div>
+      <div className="desk__clip" />
+    </>
   );
 }
 
-/** Placeholder until its design is ready. */
 export default function ProfilePage() {
   return (
-    <main className="board">
-      <Suspense>
-        <Profile />
-      </Suspense>
+    <main className="desk-root">
+      <div className="desk-root__backdrop" />
+      <div className="desk-stage" data-scene="profile">
+        <div className="desk">
+          <Suspense>
+            <Profile />
+          </Suspense>
+        </div>
+        <nav className="profile-links">
+          <Link href="/contents">Back to the board</Link>
+          <LogOutButton />
+        </nav>
+      </div>
     </main>
   );
 }

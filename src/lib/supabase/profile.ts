@@ -9,3 +9,11 @@ export async function getCodename(supabase: SupabaseClient) {
   if (error) throw error;
   return data?.display_name ?? null;
 }
+
+/** Total seconds the user has spent on the site. */
+export async function getUsageSeconds(supabase: SupabaseClient): Promise<number> {
+  const { data, error } = await supabase.from("profiles").select("usage_seconds").maybeSingle();
+  // The rest of the profile still works on a database without this column.
+  if (error) console.error("Couldn't read the usage time:", error.message);
+  return data?.usage_seconds ?? 0;
+}

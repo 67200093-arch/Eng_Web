@@ -3,6 +3,7 @@ const MESSAGES: Record<string, string> = {
   email_not_confirmed: "Confirm your email first. Check your inbox.",
   user_already_exists: "This Gmail already has an account.",
   email_exists: "This Gmail already has an account.",
+  same_password: "That is already your password.",
   weak_password: "Choose a stronger password.",
   email_address_invalid: "Check the Gmail address.",
   over_email_send_rate_limit: "Too many sign-ups right now. Try again later.",

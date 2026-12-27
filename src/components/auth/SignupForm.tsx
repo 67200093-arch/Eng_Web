@@ -1,13 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { useOpenBook } from "@/components/animations/DeskScene";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { authErrorMessage, NOT_CONFIGURED } from "./authErrors";
-import { Field } from "./Field";
 import { FormMessage, type Message } from "./FormMessage";
+
+function LabelledField({ label, ...input }: { label: string } & ComponentProps<"input">) {
+  return (
+    <label className="labelled-field">
+      <span>{label}</span>
+      <input {...input} required />
+    </label>
+  );
+}
 
 export function SignupForm() {
   const openBook = useOpenBook();
@@ -33,13 +41,11 @@ export function SignupForm() {
         email: String(form.get("email")).trim(),
         password,
         options: {
-          // The trigger in supabase/schema.sql copies this into profiles.
-          data: { display_name: String(form.get("username")).trim() },
           emailRedirectTo: `${window.location.origin}/auth/confirm`,
         },
       });
       if (error) throw error;
-      if (data.session) return openBook(); // email confirmation is off
+      if (data.session) return openBook("/codename"); // email confirmation is off
       // Also shown for an address that already has an account, so nobody can
       // use this form to find out who is registered.
       setMessage({ kind: "info", text: "Check your Gmail for a link." });
@@ -52,10 +58,25 @@ export function SignupForm() {
   return (
     <form className="auth-form auth-form--signup" onSubmit={signUp} aria-busy={pending}>
       <h1>Sign up</h1>
-      <Field label="username" name="username" autoComplete="nickname" maxLength={80} pattern=".*\S.*" />
-      <Field label="Gmail" name="email" type="email" autoComplete="username" />
-      <Field label="password" name="password" type="password" autoComplete="new-password" minLength={8} />
-      <Field label="confirm password" name="confirm" type="password" autoComplete="new-password" />
+      <p className="case-note">
+        The truth is a solvent that can dissolve everything in the world, so it can never keep a
+        solid form... I already have the evidence to prove it, but as this story is nearing its
+        end, I will say no more. Go and find it yourself, in this investigation.
+      </p>
+      <LabelledField label="gmail" name="email" type="email" autoComplete="username" />
+      <LabelledField
+        label="password"
+        name="password"
+        type="password"
+        autoComplete="new-password"
+        minLength={8}
+      />
+      <LabelledField
+        label="confirm password"
+        name="confirm"
+        type="password"
+        autoComplete="new-password"
+      />
       <FormMessage message={message} />
       <button className="signature" disabled={pending}>
         {pending ? "Signing" : "Sign up"}

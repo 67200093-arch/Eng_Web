@@ -4,7 +4,7 @@ import { useState, type ComponentProps } from "react";
 
 type FieldProps = Omit<ComponentProps<"input">, "placeholder"> & { label: string };
 
-/** One dotted line on the sheet. Password fields get the eye button. */
+/** One dotted line on the login sheet. Password fields get the eye button. */
 export function Field({ label, type = "text", ...input }: FieldProps) {
   const [visible, setVisible] = useState(false);
   const isPassword = type === "password";

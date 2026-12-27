@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useOpenBook } from "@/components/animations/DeskScene";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { getCodename } from "@/lib/supabase/profile";
 import { authErrorMessage, NOT_CONFIGURED } from "./authErrors";
 import { Field } from "./Field";
 import { FormMessage, type Message } from "./FormMessage";
@@ -24,12 +25,14 @@ export function LoginForm() {
     setMessage(null);
 
     try {
-      const { error } = await createClient().auth.signInWithPassword({
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPassword({
         email: String(form.get("email")).trim(),
         password: String(form.get("password")),
       });
       if (error) throw error;
-      openBook(); // stays pending: the page is turning
+      // Stays pending while the desk animates away.
+      openBook((await getCodename(supabase)) ? "/contents" : "/codename");
     } catch (error) {
       setMessage({ kind: "error", text: authErrorMessage(error) });
       setPending(false);

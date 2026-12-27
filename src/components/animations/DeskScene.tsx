@@ -4,42 +4,55 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ContentsList } from "@/components/ContentsList";
 
 gsap.registerPlugin(useGSAP);
 
-const OpenBookContext = createContext<() => void>(() => {});
+type Destination = "/contents" | "/codename";
 
-/** Turns the page, zooms in, then goes to /contents. Call it after a successful login. */
+const OpenBookContext = createContext<(destination: Destination) => void>(() => {});
+
+/**
+ * Leaves the desk after a successful login. For /contents the page turns and
+ * the camera zooms in; for /codename the desk fades into the pin board.
+ */
 export const useOpenBook = () => useContext(OpenBookContext);
 
 /**
- * The desk with the open case file. Login and sign up are both written on its
- * loose sheet, so this stays mounted while the visitor moves between them.
+ * The desk. Login is written on the loose sheet of a case file, sign up on a
+ * form of its own. Where each sheet lies is set in globals.css, per data-scene.
  */
 export function DeskScene({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const router = useRouter();
-  const isSignup = pathname === "/signup";
+  const scene = pathname === "/signup" ? "signup" : "login";
 
-  const [opening, setOpening] = useState(false);
-  const openBook = useCallback(() => setOpening(true), []);
+  // Both desks, so moving between login and sign up never shows a bare table.
+  preload("/desk/desk.webp", { as: "image" });
+  preload("/desk/signup-desk.webp", { as: "image" });
+  preload("/desk/signup-sheet.webp", { as: "image" });
+
+  const [opening, setOpening] = useState<Destination | null>(null);
 
   // Next.js can keep this page hidden instead of unmounting it, so close the
   // book again on the way out.
-  useEffect(() => () => setOpening(false), []);
+  useEffect(() => () => setOpening(null), []);
 
   useGSAP(
     () => {
       if (!opening || !root.current) return;
-      router.prefetch("/contents");
+      router.prefetch(opening);
 
-      const timeline = gsap.timeline({ onComplete: () => router.replace("/contents") });
+      const timeline = gsap.timeline({ onComplete: () => router.replace(opening) });
 
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        timeline.to(".desk__fade", { autoAlpha: 1, duration: 0.3 });
+      if (
+        opening === "/codename" ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        timeline.to(".desk__fade", { autoAlpha: 1, duration: 0.4 });
         return;
       }
 
@@ -67,14 +80,16 @@ export function DeskScene({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <OpenBookContext value={openBook}>
-      <div ref={root} className="desk-root" data-opening={opening || undefined}>
-        <div className="desk-root__backdrop" />
-        <div className="desk-stage">
+    <OpenBookContext value={setOpening}>
+      <div ref={root} className="desk-root" data-opening={opening ?? undefined}>
+        <div key={`${scene}-desk`} className="desk-root__backdrop" data-scene={scene} />
+        <div key={scene} className="desk-stage" data-scene={scene}>
           <div className="desk">
-            <Link className="folder-link" href={isSignup ? "/" : "/signup"}>
-              <span>{isSignup ? "Log in" : "Sign up"}</span>
-            </Link>
+            {scene === "login" && (
+              <Link className="folder-link" href="/signup">
+                <span>Sign up</span>
+              </Link>
+            )}
 
             <div className="next-page" aria-hidden>
               <p>Contents</p>
@@ -87,7 +102,7 @@ export function DeskScene({ children }: { children: React.ReactNode }) {
               <div className="sheet__front">{children}</div>
             </main>
 
-            <div className="desk__clip" />
+            {scene === "login" && <div className="desk__clip" />}
           </div>
         </div>
         <div className="desk__fade" />

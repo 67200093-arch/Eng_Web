@@ -5,6 +5,7 @@
   --ink: #2b2b2b;
   --ink-soft: #5c5c5c;
   --stamp-red: #8f1d14;
+  --cork: #8a6a50;
 }
 
 @theme inline {
@@ -23,7 +24,7 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
-   The desk. desk.webp is 1520 x 852 and everything on it is placed in those
+   The desk. Both designs are 1520 x 852 and everything is placed in those
    pixels: calc(N * var(--u)) is N pixels of the original design.
 --------------------------------------------------------------------------- */
 .desk-root {
@@ -34,11 +35,21 @@ body {
 }
 .desk-root__backdrop {
   position: absolute;
-  inset: -40px;
-  background: url("/desk/desk.webp") center / cover;
-  filter: blur(18px) brightness(0.7);
+  inset: -20px;
+  background: url("/desk/wood.webp") center / cover;
+  filter: blur(3px) brightness(0.8);
+}
+/* The sign-up form is taller than most screens allow, so its desk always fills
+   the screen and the paper is sized on its own. */
+.desk-root__backdrop[data-scene="signup"] {
+  inset: 0;
+  background: url("/desk/signup-desk.webp") center / cover;
+  filter: none;
+  animation: ink-in 0.35s ease-out;
 }
 .desk-stage {
+  --focus-x: 925;
+  --focus-w: 385;
   --w: min(max(100vw, 100svh * 1520 / 852), 100svh * 2.4);
   position: absolute;
   left: calc(50vw - var(--w) / 2);
@@ -47,24 +58,68 @@ body {
   width: var(--w);
   aspect-ratio: 1520 / 852;
   container-type: size;
+  animation: ink-in 0.35s ease-out;
+}
+.desk-stage[data-scene="signup"] {
+  --focus-x: 749;
+  --focus-w: 574;
+  --w: calc(100svh * 1520 / 852);
 }
 /* Phones and upright tablets: move in on the sheet of paper. */
 @media (max-aspect-ratio: 6/5) {
   .desk-stage {
-    --w: min(100svh * 1520 / 852, 100vw * 1520 / 385);
-    left: calc(50vw - var(--w) * 925 / 1520);
+    --w: min(100svh * 1520 / 852, 100vw * 1520 / var(--focus-w));
+    left: calc(50vw - var(--w) * var(--focus-x) / 1520);
     top: calc((100svh - var(--w) * 852 / 1520) / 2);
+  }
+  .desk-stage[data-scene="signup"] {
+    --w: min(100svh * 1520 / 852, 100vw * 1520 / var(--focus-w));
+  }
+  .desk-root__backdrop[data-scene="signup"] {
+    background-position: 71%;
   }
 }
 
 .desk {
   --u: calc(100cqw / 1520);
+  --dots: repeating-linear-gradient(
+    to right,
+    #111 0 calc(4.4 * var(--u)),
+    transparent 0 calc(6.2 * var(--u))
+  );
   position: absolute;
   inset: 0;
   background: url("/desk/desk.webp") center / 100% 100%;
   perspective: calc(2400 * var(--u));
   perspective-origin: 60% 50%;
-  transform-origin: calc(913 * var(--u)) calc(495 * var(--u));
+  transform-origin: calc(var(--sheet-cx) * var(--u)) calc(var(--sheet-cy) * var(--u));
+
+  /* Where the sheet lies, and its four corners (front, then mirrored back). */
+  --sheet-x: 700;
+  --sheet-y: 204;
+  --sheet-w: 426;
+  --sheet-h: 584;
+  --sheet-cx: 913;
+  --sheet-cy: 495;
+  --sheet-image: url("/desk/sheet.webp");
+  --sheet-shape: polygon(5.4% 0.3%, 99.3% 2.2%, 96.9% 99.3%, 0.7% 96.4%);
+  --sheet-shape-back: polygon(94.6% 0.3%, 0.7% 2.2%, 3.1% 99.3%, 99.3% 96.4%);
+  --sheet-hinge: 13;
+  --sheet-lean: -0.0356;
+}
+[data-scene="signup"] .desk {
+  background: none;
+  --sheet-x: 466;
+  --sheet-y: 37;
+  --sheet-w: 566;
+  --sheet-h: 790;
+  --sheet-cx: 749;
+  --sheet-cy: 432;
+  --sheet-image: url("/desk/signup-sheet.webp");
+  --sheet-shape: polygon(0.7% 0.5%, 98.9% 0.5%, 99.3% 99.4%, 0.9% 99.5%);
+  --sheet-shape-back: polygon(99.3% 0.5%, 1.1% 0.5%, 0.7% 99.4%, 99.1% 99.5%);
+  --sheet-hinge: 4;
+  --sheet-lean: 0;
 }
 .desk__clip {
   position: absolute;
@@ -81,6 +136,9 @@ body {
   background: var(--paper);
   opacity: 0;
   visibility: hidden;
+}
+[data-opening="/codename"] .desk__fade {
+  background: var(--cork);
 }
 [data-opening] .desk {
   pointer-events: none;
@@ -115,41 +173,55 @@ body {
 .sheet,
 .next-page {
   position: absolute;
-  left: calc(700 * var(--u));
-  top: calc(204 * var(--u));
-  width: calc(426 * var(--u));
-  height: calc(584 * var(--u));
+  left: calc(var(--sheet-x) * var(--u));
+  top: calc(var(--sheet-y) * var(--u));
+  width: calc(var(--sheet-w) * var(--u));
+  height: calc(var(--sheet-h) * var(--u));
 }
 .sheet {
   --turn: 0deg;
   transform-style: preserve-3d;
-  transform-origin: calc(13 * var(--u)) 50%;
+  transform-origin: calc(var(--sheet-hinge) * var(--u)) 50%;
   /* The axis leans with the sheet's left edge. */
-  transform: rotate3d(-0.0356, 1, 0, var(--turn));
+  transform: rotate3d(var(--sheet-lean), 1, 0, var(--turn));
 }
 .sheet__front,
 .sheet__back {
   position: absolute;
   inset: 0;
-  clip-path: polygon(5.4% 0.3%, 99.3% 2.2%, 96.9% 99.3%, 0.7% 96.4%);
+  clip-path: var(--sheet-shape);
   backface-visibility: hidden;
 }
 .sheet__front {
-  background: url("/desk/sheet.webp") center / 100% 100%;
+  background: var(--sheet-image) center / 100% 100%;
 }
 .sheet__back {
   background: linear-gradient(to right, #b9b8ba, #d3d2d4 30%);
   transform: rotateY(180deg);
   /* Mirrored, because this side faces away. */
-  clip-path: polygon(94.6% 0.3%, 0.7% 2.2%, 3.1% 99.3%, 99.3% 96.4%);
+  clip-path: var(--sheet-shape-back);
 }
 .next-page {
   visibility: hidden;
   padding: calc(70 * var(--u)) calc(60 * var(--u));
   font-size: calc(32 * var(--u));
 }
-[data-opening] .next-page {
+[data-scene="signup"] .next-page {
   visibility: visible;
+  color: transparent;
+  padding: calc(90 * var(--u)) calc(90 * var(--u));
+}
+[data-scene="signup"] .next-page::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.6% 1%;
+  background: url("/desk/signup-paper.webp") center / 102% 101.2%;
+  box-shadow: calc(2 * var(--u)) calc(3 * var(--u)) calc(9 * var(--u)) #000a;
+}
+[data-opening="/contents"] .next-page {
+  visibility: visible;
+  color: inherit;
 }
 .next-page p {
   margin-bottom: calc(40 * var(--u));
@@ -159,7 +231,7 @@ body {
 .next-page__shade {
   position: absolute;
   inset: 0;
-  clip-path: polygon(5.4% 0.3%, 99.3% 2.2%, 96.9% 99.3%, 0.7% 96.4%);
+  clip-path: var(--sheet-shape);
   background: linear-gradient(to right, #000, transparent);
   opacity: 0;
 }
@@ -241,28 +313,6 @@ body {
 .auth-form--login .field:nth-of-type(2) {
   top: calc(276 * var(--u));
 }
-.auth-form--signup h1 {
-  width: calc(400 * var(--u));
-  font-size: calc(52 * var(--u));
-}
-.auth-form--signup .field {
-  --size: calc(30 * var(--u));
-}
-.auth-form--signup .field:nth-of-type(1) {
-  top: calc(114 * var(--u));
-}
-.auth-form--signup .field:nth-of-type(2) {
-  top: calc(188 * var(--u));
-}
-.auth-form--signup .field:nth-of-type(3) {
-  top: calc(262 * var(--u));
-}
-.auth-form--signup .field:nth-of-type(4) {
-  top: calc(336 * var(--u));
-}
-.auth-form--signup .field__eye svg {
-  width: calc(48 * var(--u));
-}
 
 .form-message {
   position: absolute;
@@ -275,9 +325,6 @@ body {
 }
 .form-message [data-kind="error"] {
   color: var(--stamp-red);
-}
-.auth-form--signup .form-message {
-  top: calc(392 * var(--u));
 }
 
 .signature {
@@ -293,9 +340,6 @@ body {
   cursor: pointer;
   transition: transform 0.15s;
 }
-.auth-form--signup .signature {
-  top: calc(440 * var(--u));
-}
 .signature:hover:enabled {
   transform: scale(1.06);
 }
@@ -309,7 +353,7 @@ body {
   }
 }
 
-/* The folder's own link is off screen on phones, so the sheet carries one. */
+/* The folder's own link is off screen on phones, so the login sheet carries one. */
 .auth-form__switch {
   display: none;
   position: absolute;
@@ -334,9 +378,191 @@ body {
   }
 }
 
+/* ---------------------------------------------------------------------------
+   Sign up. Positions are measured from the sheet's corner (466, 37).
+--------------------------------------------------------------------------- */
+.auth-form--signup h1 {
+  top: calc(94 * var(--u));
+  left: calc(236 * var(--u));
+  width: calc(256 * var(--u));
+  font-size: calc(54 * var(--u));
+  white-space: nowrap;
+}
+/* Six ruled lines, 43.4 apart; the last one is shorter. */
+.case-note {
+  --rule: calc(43.4 * var(--u));
+  position: absolute;
+  top: calc(172 * var(--u));
+  left: calc(49 * var(--u));
+  width: calc(488 * var(--u));
+  height: calc(6 * var(--rule));
+  /* Pushes the words down so they stand on the rules. */
+  padding: calc(8.5 * var(--u)) calc(4 * var(--u)) 0;
+  background:
+    linear-gradient(#0b0b0b, #0b0b0b) left bottom / calc(354 * var(--u)) calc(3 * var(--u)) no-repeat,
+    repeating-linear-gradient(
+        transparent 0 calc(var(--rule) - 3 * var(--u)),
+        #0b0b0b 0 var(--rule)
+      )
+      top / 100% calc(5 * var(--rule)) no-repeat;
+  font-size: calc(20 * var(--u));
+  line-height: var(--rule);
+}
+.labelled-field {
+  position: absolute;
+  left: calc(34 * var(--u));
+  width: calc(274 * var(--u));
+  height: calc(69 * var(--u));
+  color: #0b0b0b;
+  font-size: calc(26 * var(--u));
+  line-height: 1;
+}
+.labelled-field:nth-of-type(1) {
+  top: calc(459 * var(--u));
+}
+.labelled-field:nth-of-type(2) {
+  top: calc(543 * var(--u));
+}
+.labelled-field:nth-of-type(3) {
+  top: calc(637 * var(--u));
+}
+.labelled-field input {
+  position: absolute;
+  left: calc(39 * var(--u));
+  bottom: 0;
+  width: calc(233 * var(--u));
+  height: calc(42 * var(--u));
+  padding-top: calc(8 * var(--u));
+  background: var(--dots) bottom / 100% calc(4 * var(--u)) no-repeat;
+  /* Below 16px, iPhones zoom the page when a field is tapped. */
+  font-size: max(calc(21 * var(--u)), 16px);
+  outline: none;
+}
+.labelled-field input:focus-visible {
+  background-size: 100% calc(7 * var(--u));
+}
+.labelled-field input:autofill {
+  -webkit-text-fill-color: var(--ink);
+  transition: background-color 99999s;
+}
+.auth-form--signup .form-message {
+  top: calc(520 * var(--u));
+  left: calc(334 * var(--u));
+  width: calc(204 * var(--u));
+}
+.auth-form--signup .signature {
+  top: calc(698 * var(--u));
+  left: calc(308 * var(--u));
+  width: calc(233 * var(--u));
+  height: calc(62 * var(--u));
+  background: var(--dots) center calc(54 * var(--u)) / 100% calc(4 * var(--u)) no-repeat;
+  font-size: calc(52 * var(--u));
+  word-spacing: 0.15em;
+}
+.auth-form--signup .signature:hover:enabled {
+  transform: none;
+  color: #000;
+  background-size: 100% calc(7 * var(--u));
+}
+.auth-form--signup .auth-form__switch {
+  display: block;
+  top: calc(730 * var(--u));
+  left: calc(34 * var(--u));
+  width: auto;
+  font-size: calc(17 * var(--u));
+}
+@media (max-aspect-ratio: 6/5) {
+  .auth-form--signup .auth-form__switch {
+    font-size: max(calc(17 * var(--u)), 12px);
+  }
+}
+
 :where(a, button):focus-visible {
   outline: 2px dashed currentColor;
   outline-offset: 4px;
+}
+
+/* ---------------------------------------------------------------------------
+   The pin board, where a new user picks a name. note.webp is 721 x 584 and
+   sits on a 1517 x 852 board.
+--------------------------------------------------------------------------- */
+.board {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--cork) url("/desk/board.webp") center / cover;
+  animation: ink-in 0.4s ease-out;
+}
+.note {
+  position: absolute;
+  top: 48.5%;
+  left: 50%;
+  width: min(max(47.5vw, 84.6svh), 110svh, 96vw);
+  aspect-ratio: 721 / 584;
+  translate: -50% -50%;
+  container-type: size;
+  animation: ink-in 0.4s ease-out;
+}
+.note__paper {
+  --u: calc(100cqw / 721);
+  position: absolute;
+  inset: 0;
+  background: url("/desk/note.webp") center / 100% 100%;
+  filter: drop-shadow(0 calc(3 * var(--u)) calc(5 * var(--u)) #0006);
+  color: #0b0b0b;
+}
+.note h1 {
+  position: absolute;
+  top: calc(157 * var(--u));
+  left: calc(61 * var(--u));
+  font-size: calc(45 * var(--u));
+  line-height: calc(63 * var(--u));
+  white-space: nowrap;
+}
+.note__codename {
+  position: absolute;
+  top: calc(414 * var(--u));
+  left: 0;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: calc(66 * var(--u));
+  font-size: calc(45 * var(--u));
+  line-height: calc(66 * var(--u));
+}
+.note__input {
+  position: relative;
+  max-width: calc(560 * var(--u));
+  overflow: hidden;
+}
+.note__input::after {
+  content: attr(data-value);
+  visibility: hidden;
+  white-space: pre;
+}
+.note__input input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  outline: none;
+}
+.note__input input::placeholder {
+  color: inherit;
+  opacity: 1;
+}
+.note__input input:focus::placeholder {
+  opacity: 0.55;
+}
+.note .form-message {
+  top: calc(376 * var(--u));
+  left: 0;
+  width: 100%;
+}
+.note .signature {
+  top: calc(484 * var(--u));
+  left: calc(250 * var(--u));
+  width: calc(220 * var(--u));
+  height: calc(68 * var(--u));
 }
 
 /* ---------------------------------------------------------------------------
